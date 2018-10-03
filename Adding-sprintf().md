@@ -7,15 +7,15 @@ Score: 00385
 Bonus: 01000
 ```
 
-No problem, Z88DK has sprintf(), but it's a big and expensive function on a Spectrum. So my first attempt was to use the _utoa()_ function to do the value to ASCII conversion, which works fine but doesn't provide left side zero padding.
+No problem, Z88DK has sprintf(), but it's a big and expensive function on a Spectrum. So my first attempt was to use the _utoa()_ function to do the value-to-ASCII conversion, which works fine but doesn't provide left side zero padding.
 
-I was still concerned about the size of sprintf(). So let's check.
+I was concerned about the size of sprintf(). So let's check.
 
-Calling _utoa()_ (without zero padding) produced a binary of total size 12116 bytes. Replacing that code with a single call to _sprintf()_ increased it to 13471 - and 1300 bytes is a _lot_ on a Spectrum! Z88DK allows you to tune the _printf()_ code by specifying in a pragma which conversions you want. I need %c and %u for the single char SP1 positioning control code values and the unsigned values of the score and bonus. Adding that pragma to my zpragma.inc file:
+Calling _utoa()_ (without zero padding) to build the string and print it using SP1's print string produced a binary of total size 12854 bytes. Replacing that code with a single call to _sprintf()_ increased it to 13471 - and 1300 bytes is a _lot_ on a Spectrum! Z88DK allows you to tune the _printf()_ code by specifying in a pragma which conversions you want. I need %c and %u for the single char SP1 positioning control code values and the unsigned values of the score and bonus. Adding that pragma to my zpragma.inc file:
 
 `#pragma printf = "%c %u"`
 
-reduced the total build size to 12961. 500 bytes is a big saving, but it still feels rather expensive.
+reduced the total build size to 12961. 500 bytes is a big saving and that's only about 100 bytes bigger than the plain utoa() call, but it still feels rather expensive.
 
 OK, so it's worth trying the manual padding approach: prefill the print buffer, run utoa(), check its size, then copy it into place. Like this:
 
@@ -82,7 +82,7 @@ But all that's not the problem here. The problem is the _utoa()_ function from h
 libsrc/_DEVELOPMENT/stdlib/z80/asm_utoa.asm
 ```
 
-which weighs in at a hefty 738 bytes (object file size). That radix stuff pulls in some extra maths bits and pieces like long division subroutines. Net effect is that it's almost as big as the _printf()_ engine. So I checked the _printf()_ engine, and sure enough, in _libsrc/_DEVELOPMENT/stdio/z80/output_helpers/__stdio_printf_number_tail_int.asm_:
+which weighs in at a hefty 738 bytes (object file size). That radix stuff pulls in some extra maths bits and pieces like long division subroutines. Net effect is that it's almost as big as the _printf()_ engine. So I checked the _printf()_ engine, and sure enough, in libsrc/_DEVELOPMENT/stdio/z80/output_helpers/__stdio_printf_number_tail_int.asm:
 
 ```
    call asm1_utoa
