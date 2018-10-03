@@ -46,7 +46,7 @@ OK, so it's worth trying the manual padding approach: prefill the print buffer, 
   strcpy( (&(scoring_print_string[11]))+5-buf_len, buf);
 ```
 
-That came out at 12950 bytes, bigger than the optimised sprintf()! Looking at the generated ASM code I see all those presets are a bit expensive, so try harder:
+That came out at 12950 bytes, bigger than the optimised sprintf()! Looking at the generated ASM code I see all those presets are a bit expensive - sequences of loading HL, then loading a byte into (HL) - so try harder:
 
 ```
     scoring_print_string[0] = '\x16';
@@ -73,7 +73,7 @@ Still no good! That's comes out at 12952. I notice that _memset()_ and _strcpy()
    #define strcpy(dst, src)       __builtin_strcpy(dst, src)
    #endif
 ```
-There's one for _memset()_ too. These tighter functions are preferable because they take up less space and execute quicker than building a call to the normal library function, sorting out the stack and so on, but for copies and sets of just a handful of bytes they're still less efficient than simple assignment, as we see here.
+There's one for _memset()_ too. These tighter functions built in to the compiler are preferable because they take up less space and execute quicker than building a call to the normal library function, sorting out the stack and so on, but for copies and sets of just a handful of bytes they're still less efficient than simple assignment, as we see here.
 
 But all that's not the problem here. The problem is the _utoa()_ function from here:
 
@@ -81,4 +81,10 @@ But all that's not the problem here. The problem is the _utoa()_ function from h
 libsrc/_DEVELOPMENT/stdlib/z80/asm_utoa.asm
 ```
 
-which weighs in at a hefty 738 bytes (object file size). That radix stuff pulls in some extra maths bits and pieces like long division subroutines. Net effect is that it's almost as big as the _printf()_ engine.
+which weighs in at a hefty 738 bytes (object file size). That radix stuff pulls in some extra maths bits and pieces like long division subroutines. Net effect is that it's almost as big as the _printf()_ engine. So I checked the _printf()_ engine, and sure enough, in libsrc/_DEVELOPMENT/stdio/z80/asm_vfprintf_unlocked_iy.asm:
+
+```
+   call l_utod_hl
+```
+
+So all I'm doing here is setting up a string in memory the same way that the _printf()_ engine does it, _utoa()_ call included.
