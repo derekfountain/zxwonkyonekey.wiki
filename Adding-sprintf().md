@@ -1,0 +1,68 @@
+When I came to add the scoring code I found myself needing to print number values on screen. The SP1 library contains the print function, so I just needed the bit which converts the numeric values to a string in a buffer. In short I needed _sprintf()_.
+
+The desired output is:
+
+```
+Score: 00385
+Bonus: 01000
+```
+
+No problem, Z88DK has sprintf(), but it's a big and expensive function on a Spectrum. So my first attempt was to use the _utoa()_ function to do the value to ASCII conversion, which works fine but doesn't provide left side zero padding. I put it in anyway and it worked, but I needed to do it properly.
+
+I was still concerned about the size of sprintf(). So let's check.
+
+Calling _utoa()_ (without zero padding) produced a binary of total size 12116 bytes. Replacing that code with a single call to _sprintf()_ increased it to 13471 - and 1300 bytes is a _lot_ on a Spectrum! Z88DK allows you to tune the _printf()_ code by specifying in a pragma which conversions you want. I need %c and %u for the single char SP1 positioning control code values and the unsigned values of the score and bonus. Adding that pragma to my zpragma.inc file:
+
+`#pragma printf = "%c %u"`
+
+reduced the total build size to 12950. 500 bytes is a big saving, but it still feels rather expensive.
+
+OK, so it's worth trying the manual padding approach: prefill the print buffer, run utoa(), check its size, then copy it into place. Like this:
+
+```
+  scoring_print_string[0] = '\x16';
+  scoring_print_string[1] = score_screen_data->level_score_y;
+  scoring_print_string[2] = score_screen_data->level_score_x;
+  scoring_print_string[3] = '0';
+  scoring_print_string[4] = '0';
+  scoring_print_string[5] = '0';
+  scoring_print_string[6] = '0';
+  scoring_print_string[7] = '0';
+  utoa( level_score, buf, 10 );
+  buf_len = strlen(buf);
+  strcpy( (&(scoring_print_string[3]))+5-buf_len, buf);
+
+  scoring_print_string[8] = '\x16';
+  scoring_print_string[9] = score_screen_data->bonus_score_y;
+  scoring_print_string[10] = score_screen_data->bonus_score_x;
+  scoring_print_string[11] = '0';
+  scoring_print_string[12] = '0';
+  scoring_print_string[13] = '0';
+  scoring_print_string[14] = '0';
+  scoring_print_string[15] = '0';
+  scoring_print_string[16] = '\0';
+  utoa( level_score, buf, 10 );
+  buf_len = strlen(buf);
+  strcpy( (&(scoring_print_string[11]))+5-buf_len, buf);
+```
+
+That came out at 12950 bytes, bigger than the optimised sprintf()! Looking at the generated ASM code I see all those presets are a bit expensive, so try harder:
+
+```
+    scoring_print_string[0] = '\x16';
+    scoring_print_string[1] = score_screen_data->level_score_y;
+    scoring_print_string[2] = score_screen_data->level_score_x;
+    memset( &(scoring_print_string[3]), '0', 5);
+    utoa( level_score, buf, 10 );
+    strcpy( (&(scoring_print_string[3]))+5-strlen(buf), buf);
+
+    scoring_print_string[8] = '\x16';
+    scoring_print_string[9] = score_screen_data->bonus_score_y;
+    scoring_print_string[10] = score_screen_data->bonus_score_x;
+    memset( &(scoring_print_string[11]), '0', 5);
+    scoring_print_string[16] = '\0';
+    utoa( level_score, buf, 10 );
+    strcpy( (&(scoring_print_string[11]))+5-strlen(buf), buf);
+```
+
+That's comes out at 12952. I notice that memset() and strcpy() are both inlined in the generated code, which puzzles me. I don't know how it does that, or why. More investigation needed, but for now it looks like the sprintf() is really the most economical.
