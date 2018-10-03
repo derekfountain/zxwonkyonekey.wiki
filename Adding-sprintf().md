@@ -15,7 +15,7 @@ Calling _utoa()_ (without zero padding) produced a binary of total size 12116 by
 
 `#pragma printf = "%c %u"`
 
-reduced the total build size to 12950. 500 bytes is a big saving, but it still feels rather expensive.
+reduced the total build size to 12961. 500 bytes is a big saving, but it still feels rather expensive.
 
 OK, so it's worth trying the manual padding approach: prefill the print buffer, run utoa(), check its size, then copy it into place. Like this:
 
@@ -46,7 +46,7 @@ OK, so it's worth trying the manual padding approach: prefill the print buffer, 
   strcpy( (&(scoring_print_string[11]))+5-buf_len, buf);
 ```
 
-That came out at 12950 bytes, bigger than the optimised sprintf()! Looking at the generated ASM code I see all those presets are a bit expensive - sequences of loading HL, then loading a byte into (HL) - so try harder:
+That came out at 12950 bytes, much the same as the optimised sprintf()! Looking at the generated ASM code I see all those presets are a bit expensive - sequences of loading HL, then loading a byte into (HL) - so try harder:
 
 ```
     scoring_print_string[0] = '\x16';
@@ -73,6 +73,7 @@ Still no good! That's comes out at 12952. I notice that _memset()_ and _strcpy()
    #define strcpy(dst, src)       __builtin_strcpy(dst, src)
    #endif
 ```
+
 There's one for _memset()_ too. These tighter functions built in to the compiler are preferable because they take up less space and execute quicker than building a call to the normal library function, sorting out the stack and so on, but for copies and sets of just a handful of bytes they're still less efficient than simple assignment, as we see here.
 
 But all that's not the problem here. The problem is the _utoa()_ function from here:
@@ -87,4 +88,24 @@ which weighs in at a hefty 738 bytes (object file size). That radix stuff pulls 
    call l_utod_hl
 ```
 
-So all I'm doing here is setting up a string in memory the same way that the _printf()_ engine does it, _utoa()_ call included.
+So all I'm doing here with my version is setting up a string in memory much the same way that the _printf()_ engine does it, _utoa()_ call included.
+
+One more thing to check: if I write my own version of _utoa()_ (in C) can I get it any smaller? I produced this:
+
+```
+void my_utoa( uint16_t i, uint8_t* next_char )
+{
+  do
+  {
+    *next_char = (i % 10) + '0';
+    next_char--;
+    i = i / 10;
+  } while(i);
+
+  return;
+}
+```
+
+and the whole program came out at 12940 bytes. So no significant improvement. The compiler uses utility functions to do the modulo and division operations, so those are quite expensive.
+
+So all permutations lead to pretty much the same result, in which case I might as well stick with the optimised sprintf() call. It's not significantly more expensive than other options, and way more readable and reliable.
