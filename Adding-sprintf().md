@@ -82,10 +82,10 @@ But all that's not the problem here. The problem is the _utoa()_ function from h
 libsrc/_DEVELOPMENT/stdlib/z80/asm_utoa.asm
 ```
 
-which weighs in at a hefty 738 bytes (object file size). That radix stuff pulls in some extra maths bits and pieces like long division subroutines. Net effect is that it's almost as big as the _printf()_ engine. So I checked the _printf()_ engine, and sure enough, in libsrc/_DEVELOPMENT/stdio/z80/asm_vfprintf_unlocked_iy.asm:
+which weighs in at a hefty 738 bytes (object file size). That radix stuff pulls in some extra maths bits and pieces like long division subroutines. Net effect is that it's almost as big as the _printf()_ engine. So I checked the _printf()_ engine, and sure enough, in _libsrc/_DEVELOPMENT/stdio/z80/output_helpers/__stdio_printf_number_tail_int.asm_:
 
 ```
-   call l_utod_hl
+   call asm1_utoa
 ```
 
 So all I'm doing here with my version is setting up a string in memory much the same way that the _printf()_ engine does it, _utoa()_ call included.
