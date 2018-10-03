@@ -65,4 +65,20 @@ That came out at 12950 bytes, bigger than the optimised sprintf()! Looking at th
     strcpy( (&(scoring_print_string[11]))+5-strlen(buf), buf);
 ```
 
-That's comes out at 12952. I notice that memset() and strcpy() are both inlined in the generated code, which puzzles me. I don't know how it does that, or why. More investigation needed, but for now it looks like the sprintf() is really the most economical.
+Still no good! That's comes out at 12952. I notice that _memset()_ and _strcpy()_ are both inlined in the generated code, which is caused by this in string.h:
+
+```
+   #ifndef __DISABLE_BUILTIN_STRCPY
+   #undef  strcpy
+   #define strcpy(dst, src)       __builtin_strcpy(dst, src)
+   #endif
+```
+There's one for _memset()_ too. These tighter functions are preferable because they take up less space and execute quicker than building a call to the normal library function, sorting out the stack and so on, but for copies and sets of just a handful of bytes they're still less efficient than simple assignment, as we see here.
+
+But all that's not the problem here. The problem is the _utoa()_ function from here:
+
+```
+libsrc/_DEVELOPMENT/stdlib/z80/asm_utoa.asm
+```
+
+which weighs in at a hefty 738 bytes (object file size). That radix stuff pulls in some extra maths bits and pieces like long division subroutines. Net effect is that it's almost as big as the _printf()_ engine.
