@@ -7,7 +7,7 @@ Score: 00385
 Bonus: 01000
 ```
 
-No problem, Z88DK has sprintf(), but it's a big and expensive function on a Spectrum. So my first attempt was to use the _utoa()_ function to do the value to ASCII conversion, which works fine but doesn't provide left side zero padding. I put it in anyway and it worked, but I needed to do it properly.
+No problem, Z88DK has sprintf(), but it's a big and expensive function on a Spectrum. So my first attempt was to use the _utoa()_ function to do the value to ASCII conversion, which works fine but doesn't provide left side zero padding.
 
 I was still concerned about the size of sprintf(). So let's check.
 
