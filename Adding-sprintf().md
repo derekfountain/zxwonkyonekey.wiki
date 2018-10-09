@@ -109,3 +109,5 @@ void my_utoa( uint16_t i, uint8_t* next_char )
 and the whole program came out at 12940 bytes. So no significant improvement. The compiler uses utility functions to do the modulo and division operations, so those are quite expensive.
 
 So all permutations lead to pretty much the same result, in which case I might as well stick with the optimised sprintf() call. It's not significantly more expensive than other options, and way more readable and reliable.
+
+Only, after starting this long discussion on this topic [here](https://spectrumcomputing.co.uk/forums/viewtopic.php?f=6&t=1031) it became apparent that the best option was Z88DK's internal utoa() function. So I used that. :)
