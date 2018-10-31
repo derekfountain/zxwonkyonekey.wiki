@@ -29,8 +29,10 @@ read the keyboard to see if the player has hit the space key
 loop over list of action functions
   call action function
   do something based on return code from action function
+  maybe stop processing actions? else do the next one
+draw the runner
 handle scores
 handle teleporters
 ```
 
-The teleporters at the end there shows how the design can fail. The screen update isn't part of the main actions loop, and teleporters need a bit of code to handle their display.
+The teleporters at the end there shows how the design can fail. The screen update isn't part of the main actions loop, and teleporters need a bit of code to handle their display. I really need to add some structured display update logic to call things which need to be done after the actions loop is finished.
