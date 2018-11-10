@@ -1,0 +1,13 @@
+The third level, called in increasingly confusing fashion, level 2, has doors. Each door has a key, and when the key is collected the door opens for a pre-determined amount of time. If the runner reaches the door before it closes again the door is fixed open and the key never reappears. Otherwise the door is closed and the key reinstated.
+
+The keys were initially sprites, but since they never move or change appearance I switched them to background tiles which are much more economical to implement. The doors are sprites, managed by the SP1 library. Although they don't change appearance I did want them to animate open and closed. That means pixel positioning (at least in the Y direction) and background tiles can't do that.
+
+The DOOR structure (see door.h) holds the key as a COLLECTABLE, which is the same structure used for the slowdown pills. It holds an x,y cell location where the tile goes, and an x,y pixel location which is the exact "pickup" point. When the runner gets to the pickup point the key is collected.
+
+The door part of the DOOR structure contains what's required to manage the SP1 sprite - the sp1_ss structure, location and colour information, plus a timer and the necessary animation control. There's only one frame to the sprite itself, so the structure only needs to track the screen location as the door moves.
+
+In order to make the door appear to slide open I chose to deliberately validate the cell above the door sprite each loop. That cell is therefore never redrawn, which means the part of the door sprite placed in it is never seen. This presents the effect of the door disappearing into the cell above it (which needs to be set as a solid wall or something).
+
+My choice of attributes for collision control was a double edged sword in this case. I really wanted the key to be the same colour as the door it opens, providing a visual cue, but I can't do that. The door key needs to be the same colour as the runner, otherwise the collision code sees it as a solid object and he bounces off it.
+
+On the other hand, the door is coloured anything other than background, which makes SP1 set the attribute cell it occupies to that colour. The runner therefore bounces off it even if the door is halfway down. Once the door has moved out of the cell SP1 sets the cell to background colour, and so my collision code allows the runner to move through the doorway. More by accident than design if I'm honest, but it works well.
