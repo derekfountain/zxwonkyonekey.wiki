@@ -8,4 +8,10 @@ That ticker is accessible to all the code via this macro in int.h:
 #define GET_TICKER ((uint16_t)intrinsic_load16(_ticker))
 ```
 
-Note how it's wrapped in a function to make the 16 bit load atomic. There's no 16 bit transfer to memory instruction on the Z80, so without this, when the ticker value is read by some bit of client code, the first 8 bits would be transferred in one instruction, then the second 8 bits would be transferred in a second instruction. If the interrupt happened between those, the value read by the client part of the code would get half of one value and half of an updated value. This did happen occasionally and it was very puzzling until I worked out what was happening. The intrinsic_load16() wrapper makes the two operations atomic, presumably by a LDIR instruction or similar.
+Note how it's wrapped in a function to make the 16 bit load atomic. This forces a 16 bit transfer from memory. Without this, when the ticker value is read by some bit of client code it might happen in 2 8-bit loads: the first 8 bits would be transferred in one instruction, then the second 8 bits would be transferred in a second instruction. If the interrupt happened between those, the value read by the client part of the code would get half of one value and half of an updated value. This did happen occasionally and it was very puzzling until I worked out what was happening. The intrinsic_load16() wrapper ensures the 16 load is always atomic:
+
+```
+ld	hl,(_ticker)
+```
+
+The interrupt routine also provides a number of coarser grained timers. It fires every 20ms, so a timer at 100ms needs to count off 5 ticks of the 50Hz timer before it's time to run. This is just done by the ISR setting a flag which is spotted by the game loop.
