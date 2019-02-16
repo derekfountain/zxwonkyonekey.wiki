@@ -1,0 +1,9 @@
+As described on the [Design](Design) page, the idea is that a number of function pointers are stored in a table, and those functions are looped over each game cycle. The function returns a value indicating to the main loop what it wants to happen - bounce off a wall, slow down because a pill has been eaten, etc.
+
+It turns out this is a poor decision. As the game development progressed the problem became apparent: the action function decides what should happen, it returns the indicator value, and then the main loop code needs to implement whatever it is but _without the context the action function had_.
+
+This lack of context sometimes makes things hard. There's a separation between the decision being taken that says something needs to be done, and the code which actually does it. In practise the code which implements whatever has to happen does occasionally need to know what happened, where it happened, the context it happen in, or something else.
+
+I noticed I was unconsciously starting to put game code in the action functions. Things like playing a sound when he hits something. Things like adjusting his on screen position when he's jumping. I could see it was breaking the design but there were subtle places where I couldn't do it any other way.
+
+So I don't think this design is very successful. As development has gone on, I've had to move more and more code from the switch which takes actions based on what's happened into the action functions themselves. It's all got a bit disjointed. If I weren't at the end of the development I'd be ripping it apart and reimplementing it. But I'm not changing it all now. :)
