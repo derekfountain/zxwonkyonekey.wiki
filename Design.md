@@ -20,7 +20,7 @@ The inner loop is the game loop, in _gameloop()_. This is the loop which reads t
 
 The game loop consists of a sequence of functions called [actions](Key-Actions), called in a carefully defined order. These actions are listed in the _game_actions_ array, which is basically a list of function pointers. Each function is called in sequence. When they've all been called the screen is updated and the game then waits for the next interrupt, locking it to 50Hz. Of course, those functions all need to execute within 1/50th second, otherwise it won't run at 50 frames per second. I did it this way to simplify adding more features. A new feature can be written inside a new action function, which is then added to the list in the best place, and presto!, it just works.
 
-Each action returns a value indicating what it wants to happen - jump, fall, change direction, etc. Each action can optimise the loop by saying "stop processing" which stops the further execution of the list of actions.
+Each action returns a value indicating what it wants to happen - jump, fall, change direction, etc. Each action can optimise the loop by saying "stop processing" which stops the further execution of the list of actions. (It turns out this design [isn't great](../Design-Fail), but that's how it works.)
 
 So the game loop can be described as:
 
