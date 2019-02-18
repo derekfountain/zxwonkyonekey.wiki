@@ -1,0 +1,5 @@
+In an attempt at optimisation, I had a stab at changing some of my local (stack based) variables to globals (static memory). The conventional wisdom for Z88DK is that static memory access is faster, presumably because it's quicker to access memory directly than use the relatively slow index register for address calculation.
+
+Or not, as it turned out. My _test_direction_blocked()_ function is a prime contender, using as it does 6 parameters and several local temporary variables. But changing all the values to statics made it balloon from 861 bytes to 1159 bytes, and although I've no way to profile it I'm pretty sure it got a lot slower.
+
+I asked the question [here](https://www.z88dk.org/forum/viewtopic.php?id=10747), but I think the conventional wisdom is wrong, at least for the modern ZSDCC compiler. I put all the locals back.
