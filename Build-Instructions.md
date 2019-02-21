@@ -1,0 +1,1 @@
+The game is written in C and requires a fairly recent [Z88DK]() installation to compile. At least 1.99C. I've only ever built it on Linux so if you use Windows for Z88DK you're kinda on your own. :) You'll need Perl and Tcl installed because the build process contains scripts which require those languages.
