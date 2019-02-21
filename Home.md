@@ -4,4 +4,4 @@ This project started out as a exercise in writing a game for the ZX Spectrum hom
 
 The game is written in C using the z88dk compiler toolchain. It isn't the best game ever written for the Spectrum, but I offer it as free software and this wiki as background information for anyone who has an interest in this sort of software project.
 
-You can pick up the TAP file [here](https://github.com/derekfountain/zxwonkyonekey/blob/master/src/Downloads/wonky_latest.tap).
+You can pick up the TAP file [here](https://github.com/derekfountain/zxwonkyonekey/blob/master/src/Downloads/wonky_latest.tap), or [build](../Build) it yourself.
