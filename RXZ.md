@@ -1,0 +1,3 @@
+I put an [announcement](https://spectrumcomputing.co.uk/forums/viewtopic.php?f=3&t=1335) on [Spectrum Computing](https://spectrumcomputing.co.uk/) when I released the game. Given the remarkable quality of the games other people product these days I wasn't sure what to expect from my little offering. I was delighted that it was well received.
+
+Someone even went to the trouble of making an [RZX](https://github.com/derekfountain/zxwonkyonekey/blob/master/media/wonky.rzx) recording of their gameplay. Blew me away, that did. :)
